@@ -5,7 +5,7 @@ import Welcome from "@/components/Welcome.vue";
 
 <template>
     <AppLayout title="Dashboard">
-        {<template #header>
+        <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 Dashboard
             </h2>
@@ -14,18 +14,31 @@ import Welcome from "@/components/Welcome.vue";
         <div class="py-12">
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
                 <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg">
-                            <button v-if="$page.props.user.permissions.includes('create role')">Manejar roles</button>
-                            <button v-if="$page.props.user.permissions.includes('create course')">Crear un curso</button>
+                    <button
+                        v-if="
+                            $page.props.user.permissions.includes('create role')
+                        "
+                    >
+                        Manejar roles
+                    </button>
+                    <button
+                        v-if="
+                            $page.props.user.permissions.includes(
+                                'create course',
+                            )
+                        "
+                    >
+                        Crear un curso
+                    </button>
                 </div>
             </div>
         </div>
-        }
     </AppLayout>
 </template>
 
 <style scoped>
-button{
-    all:revert;
+button {
+    all: revert;
     margin: 0.5rem;
     padding: 0.5rem;
     cursor: pointer;

@@ -65,15 +65,15 @@ const logout = () => {
                                 class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex"
                                 v-if="
                                     $page.props.user.permissions.includes(
-                                        'view role',
+                                        'view user',
                                     )
                                 "
                             >
                                 <NavLink
-                                    :href="route('roles.index')"
-                                    :active="route().current('roles.*')"
+                                    :href="route('users.index')"
+                                    :active="route().current('users.*')"
                                 >
-                                    Roles
+                                    Usuarios y roles
                                 </NavLink>
                             </div>
                             <div
@@ -393,6 +393,13 @@ const logout = () => {
                             :active="route().current('dashboard')"
                         >
                             Dashboard
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="$page.props.user.permissions.includes('view user')"
+                            :href="route('users.index')"
+                            :active="route().current('users.*')"
+                        >
+                            Usuarios y roles
                         </ResponsiveNavLink>
                     </div>
 

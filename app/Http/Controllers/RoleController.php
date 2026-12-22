@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
@@ -12,7 +13,7 @@ class RoleController extends Controller
      */
     public function index()
     {
-        $roles = User::paginate(25);
+        $roles = Role::paginate(25);
         return inertia('Roles/Index', [
             'roles' => $roles
         ]);
@@ -23,7 +24,11 @@ class RoleController extends Controller
      */
     public function create()
     {
-        //
+        return inertia('Roles/CreateRoleUser', [
+            'roles' => Role::where('guard_name', 'web')
+                ->orderBy('name')
+                ->get(['id', 'name']),
+        ]);
     }
 
     /**
@@ -31,7 +36,7 @@ class RoleController extends Controller
      */
     public function store(Request $request)
     {
-        //
+
     }
 
     /**
@@ -63,6 +68,7 @@ class RoleController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        Role::destroy($id);
+        return response()->json(['message' => 'Role deleted successfully']);
     }
 }

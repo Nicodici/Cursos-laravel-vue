@@ -26,7 +26,7 @@ class CategoryController extends Controller
      */
     public function create()
     {
-        //
+        return inertia('Categories/CreateCategory');
     }
 
     /**
@@ -34,7 +34,13 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|min:5|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        Category::create($validated);
+        return redirect()->route('categories.index');
     }
 
     /**
@@ -50,7 +56,10 @@ class CategoryController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $category = Category::findOrFail($id);
+        return inertia('Categories/CategoryEdit', [
+            'category' => $category
+        ]);
     }
 
     /**
@@ -58,7 +67,14 @@ class CategoryController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|min:5|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        $category = Category::findOrFail($id);
+        $category->update($validated);
+        return redirect()->route('categories.index');
     }
 
     /**
@@ -66,6 +82,7 @@ class CategoryController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        Category::destroy($id);
+        return redirect()->route('categories.index');
     }
 }

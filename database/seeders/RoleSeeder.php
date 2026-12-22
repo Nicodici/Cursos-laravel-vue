@@ -43,6 +43,7 @@ class RoleSeeder extends Seeder
         $permission_update_category = Permission::create(['name' => 'update category']);
 
         //Permisos para usuarios
+        $permission_create_user = Permission::create(['name' => 'create user']);
         $permission_view_user = Permission::create(['name' => 'view user']);
         $permission_edit_user = Permission::create(['name' => 'edit user']);
         $permission_delete_user = Permission::create(['name' => 'delete user']);
@@ -84,6 +85,7 @@ class RoleSeeder extends Seeder
             $permission_edit_category,
             $permission_delete_category,
             $permission_update_category,
+            $permission_create_user,
             $permission_view_user,
             $permission_edit_user,
             $permission_delete_user,
