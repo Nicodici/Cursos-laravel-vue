@@ -91,6 +91,14 @@ php artisan serve
 npm run dev
 ```
 
+La página pública `/` presenta la academia y muestra todos los cursos en un catálogo de ocho por página. El catálogo no incluye las rutas internas del contenido. La sección About Us queda pendiente.
+
+## Pruebas
+
+Las pruebas usan la base MySQL exclusiva `cursos_laravel_testing`, con la conexión y las credenciales configuradas en `.env`. Creala vacía antes de ejecutar `php artisan test`.
+
+**No guardes datos en esa base:** las pruebas pueden borrar todas sus tablas. Si hay configuración de Laravel en caché, ejecutá `php artisan config:clear` antes de correrlas.
+
 ## Comandos útiles
 
 | Comando | Descripción |

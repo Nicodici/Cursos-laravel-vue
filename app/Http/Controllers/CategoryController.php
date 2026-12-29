@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
 
 class CategoryController extends Controller
@@ -12,7 +13,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::paginate(25); // tambien puede ser all()
+        $categories = Category::orderBy('id')->paginate(8);
         //Como estamos usando paginate, pasamos un objeto con la propiedad data que contiene las categorías. En el caso de all() sería un array simple y habría que adaptarlo en el frontend.
 
         //Inertia por defecto nos enruta en resources/js/pages/
@@ -32,12 +33,9 @@ class CategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(CategoryRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|min:5|max:255',
-            'description' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         Category::create($validated);
         return redirect()->route('categories.index');
@@ -65,12 +63,10 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(CategoryRequest $request, string $id)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|min:5|max:255',
-            'description' => 'nullable|string',
-        ]);
+        //Si la validación pasa, obtenemos los datos validados.
+        $validated = $request->validated();
 
         $category = Category::findOrFail($id);
         $category->update($validated);

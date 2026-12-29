@@ -1,9 +1,5 @@
 <template>
     <AppLayout title="Editar usuario">
-        <template #header>
-            <h1 class="text-xl font-semibold text-gray-900">Editar usuario</h1>
-        </template>
-
         <form
             class="mx-auto mt-6 max-w-lg rounded-lg border bg-white px-4 py-6"
             @submit.prevent="submit"
@@ -52,11 +48,7 @@
                 >
                     Guardar
                 </button>
-                <Link
-                    :href="route('users.index')"
-                    class="rounded-lg bg-gray-200 px-4 py-2 font-semibold text-gray-800 hover:bg-gray-300"
-                    >Cancelar</Link
-                >
+                <BackLink :href="route('users.index')" />
             </div>
         </form>
     </AppLayout>
@@ -64,7 +56,8 @@
 
 <script setup>
 import AppLayout from "@/layouts/AppLayout.vue";
-import { Link, useForm } from "@inertiajs/vue3";
+import BackLink from "@/components/BackLink.vue";
+import { useForm } from "@inertiajs/vue3";
 
 const props = defineProps({
     user: { type: Object, required: true },

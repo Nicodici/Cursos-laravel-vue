@@ -93,12 +93,8 @@ class RoleSeeder extends Seeder
         ];
 
         //Asignación de permisos a roles
-        $role_admin->permissions()->sync($permissions_admin);
-        $role_editor->permissions()->sync($permissions_editor);
-
-        //Tambien se podria escribir con syncPermissions
-        // $role_admin->syncPermissions($permissions_admin);
-        // $role_editor->syncPermissions($permissions_editor);
+        $role_admin->syncPermissions($permissions_admin);
+        $role_editor->syncPermissions($permissions_editor);
 
         //Asignar permisos de a uno con givePermissionTo
         // $role_admin->givePermissionTo($permissions_admin);

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -15,6 +16,21 @@ class UserManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_seeded_admin_can_view_users_when_permission_cache_was_populated(): void
+    {
+        Permission::saved(function (Permission $permission) {
+            if ($permission->name === 'update user') {
+                app(PermissionRegistrar::class)->getPermissions();
+            }
+        });
+
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)->get(route('users.index'))->assertOk();
+    }
+
     private function manager(array $permissions): User
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -25,6 +41,28 @@ class UserManagementTest extends TestCase
         $user->givePermissionTo($permissions);
 
         return $user;
+    }
+
+    public function test_users_are_paginated_in_groups_of_eight_with_stable_ordering(): void
+    {
+        $actor = $this->manager(['view user']);
+        $actor->update(['name' => 'Mismo nombre']);
+        $users = User::factory()->count(8)->create(['name' => 'Mismo nombre']);
+
+        $this->actingAs($actor)->get(route('users.index'))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 8)
+                ->where('users.per_page', 8)
+                ->where('users.last_page', 2)
+                ->where('users.data.0.id', $actor->id)
+                ->where('users.prev_page_url', null)
+                ->where('users.next_page_url', route('users.index', ['page' => 2])));
+
+        $this->actingAs($actor)->get(route('users.index', ['page' => 2]))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.id', $users[7]->id)
+                ->where('users.next_page_url', null));
     }
 
     public function test_admin_can_open_form_and_create_user_with_allowed_role(): void

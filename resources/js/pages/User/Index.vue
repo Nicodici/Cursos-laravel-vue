@@ -1,25 +1,22 @@
 <template>
     <AppLayout title="Usuarios y roles">
-        <template #header>
-            <h1 class="text-xl font-semibold text-gray-900">Usuarios y roles</h1>
-        </template>
-
         <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            <div v-if="canCreateUser" class="mb-4 flex justify-end">
-                <Link :href="route('users.create')" class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 mb-4">
-                    Crear usuario
+            <div class="mb-4 flex gap-3">
+                <BackLink :href="route('dashboard')" />
+                <Link v-if="canCreateUser" :href="route('users.create')" class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700">
+                    Agregar usuario
                 </Link>
             </div>
 
             <div class="overflow-x-auto rounded-lg shadow-md">
                 <table class="min-w-full border-collapse bg-white">
-                    <thead class="border-b-2 border-gray-300 bg-gray-100">
+                    <thead class="border-b-2 border-gray-200 bg-gray-800">
                         <tr>
-                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">ID</th>
-                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Nombre</th>
-                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Email</th>
-                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Roles</th>
-                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Acciones</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-white">ID</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-white">Nombre</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-white">Email</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-white">Roles</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-white">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -51,11 +48,7 @@
                 </table>
             </div>
 
-            <nav v-if="users.last_page > 1" aria-label="Paginación de usuarios" class="mt-4 flex items-center gap-4">
-                <Link v-if="users.prev_page_url" :href="users.prev_page_url" class="text-blue-600 hover:underline">Anterior</Link>
-                <span class="text-sm text-gray-700">Página {{ users.current_page }} de {{ users.last_page }}</span>
-                <Link v-if="users.next_page_url" :href="users.next_page_url" class="text-blue-600 hover:underline">Siguiente</Link>
-            </nav>
+            <Pagination :paginator="users" label="Paginación de usuarios" />
         </div>
         <ConfirmationModal :show="showDeleteModal" @close="showDeleteModal = false">
             <template #title>Confirmar eliminación de usuario</template>
@@ -74,7 +67,9 @@
 
 <script setup>
 import AppLayout from "@/layouts/AppLayout.vue";
+import BackLink from "@/components/BackLink.vue";
 import ConfirmationModal from "@/components/ConfirmationModal.vue";
+import Pagination from "@/components/Pagination.vue";
 import { Link, router } from "@inertiajs/vue3";
 import { ref } from "vue";
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Concerns\PasswordValidationRules;
 use App\Models\User;
+use App\Http\Requests\UserRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -18,8 +19,9 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
+        abort_if($request->user()->hasRole('editor', 'web'), 403);
         $actor = $request->user();
-        $users = User::with('roles.permissions', 'permissions')->orderBy('name')->paginate(25);
+        $users = User::with('roles.permissions', 'permissions')->orderBy('name')->orderBy('id')->paginate(8);
         $users->getCollection()->each(function (User $user) use ($actor) {
             $canManage = $this->canManageUser($actor, $user);
             $user->setAttribute('can_edit', $canManage && $actor->can('edit user') && $actor->can('update user'));
@@ -39,26 +41,20 @@ class UserController extends Controller
         abort_unless($request->user()->hasRole('admin', 'web'), 403);
 
         $roles = Role::where('guard_name', 'web')->with('permissions')->orderBy('name')->get()
-            ->filter(fn (Role $role) => $this->canAssignRole($request->user(), $role))
-            ->map(fn (Role $role) => $role->only('id', 'name'))->values();
+            ->filter(fn(Role $role) => $this->canAssignRole($request->user(), $role))
+            ->map(fn(Role $role) => $role->only('id', 'name'))->values();
 
-        return inertia('User/CreateRoleUser', ['roles' => $roles]);
+        return inertia('User/CreateUser', ['roles' => $roles]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(UserRequest $request)
     {
         abort_unless($request->user()->hasRole('admin', 'web'), 403);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'string', 'email', 'max:150', Rule::unique('users')],
-            'password' => $this->passwordRules(),
-            'role_id' => ['nullable', 'integer', Rule::exists('roles', 'id')->where('guard_name', 'web')],
-        ]);
-
+        $validated = $request->validated();
         $role = isset($validated['role_id']) ? Role::with('permissions')->findOrFail($validated['role_id']) : null;
         abort_if($role && ! $this->canAssignRole($request->user(), $role), 403);
 
@@ -72,7 +68,6 @@ class UserController extends Controller
                 $user->assignRole($role);
             }
         });
-
         return redirect()->route('users.index');
     }
 
@@ -128,7 +123,7 @@ class UserController extends Controller
 
     private function canManageUser(User $actor, User $user): bool
     {
-        return $user->getAllPermissions()->every(fn ($permission) => $actor->can($permission->name));
+        return $user->getAllPermissions()->every(fn($permission) => $actor->can($permission->name));
     }
 
     private function canDeleteUser(User $actor, User $user): bool
@@ -141,6 +136,6 @@ class UserController extends Controller
 
     private function canAssignRole(User $actor, Role $role): bool
     {
-        return $role->permissions->every(fn ($permission) => $actor->can($permission->name));
+        return $role->permissions->every(fn($permission) => $actor->can($permission->name));
     }
 }

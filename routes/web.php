@@ -10,7 +10,7 @@ use App\Http\Controllers\UserController;
 //Limpiamos la ruta principal, creando un DashboardController, y delegando la lógica de renderizado a su método index.
 
 //Lista de rutas publicas
-Route::get('/', [DashboardController::class, 'index']);
+Route::get('/', [DashboardController::class, 'index'])->name('home');
 
 
 //Lista de rutas que necesitan autenticación y verificación de usuario

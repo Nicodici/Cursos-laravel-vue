@@ -1,15 +1,12 @@
 <template>
     <AppLayout>
-        <template #header>
-            <h1 class="text-xl font-semibold text-gray-900">Cursos</h1>
-        </template>
-
         <!-- Seccion de boton para crear un curso -->
-        <div class="py-6 px-4">
+        <div class="py-6 px-4 d-flex items-center gap-3">
+            <BackLink :href="route('dashboard')" class="mr-3" />
             <!-- Boton que llama al coursecontroller, function create -->
             <Link
                 :href="route('courses.create')"
-                class="inline-block px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition duration-200 ease-in-out"
+                class="inline-block px-6 py-2 bg-slate-800 hover:bg-blue-900 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition duration-200 ease-in-out"
             >
                 Crear curso
             </Link>
@@ -23,25 +20,25 @@
 
             <div class="overflow-x-auto shadow-md rounded-lg">
                 <table class="min-w-full bg-white border-collapse">
-                    <thead class="bg-gray-100 border-b-2 border-gray-300">
+                    <thead class="bg-gray-800 border-b-2 border-gray-200">
                         <tr>
                             <th
-                                class="px-6 py-3 text-left text-sm font-semibold text-gray-900"
+                                class="px-6 py-3 text-left text-sm font-semibold text-white"
                             >
                                 ID
                             </th>
                             <th
-                                class="px-6 py-3 text-left text-sm font-semibold text-gray-900"
+                                class="px-6 py-3 text-left text-sm font-semibold text-white"
                             >
                                 Nombre
                             </th>
                             <th
-                                class="px-6 py-3 text-left text-sm font-semibold text-gray-900"
+                                class="px-6 py-3 text-left text-sm font-semibold text-white"
                             >
                                 Descripción
                             </th>
                             <th
-                                class="px-6 py-3 text-left text-sm font-semibold text-gray-900"
+                                class="w-px whitespace-nowrap px-6 text-left text-sm font-semibold text-white"
                             >
                                 Acciones
                             </th>
@@ -79,6 +76,7 @@
                                 >
                                     Eliminar
                                 </button>
+
                             </td>
                         </tr>
                         <tr v-if="!courses.data || courses.data.length === 0">
@@ -92,6 +90,7 @@
                     </tbody>
                 </table>
             </div>
+            <Pagination :paginator="courses" label="Paginación de cursos" />
         </div>
         <ConfirmationModal :show="showDeleteModal" @close="showDeleteModal = false">
             <template #title>Confirmar eliminación</template>
@@ -120,8 +119,11 @@
 
 <script setup>
 import ConfirmationModal from "@/components/ConfirmationModal.vue";
+import BackLink from "@/components/BackLink.vue";
+import Pagination from "@/components/Pagination.vue";
 import AppLayout from "@/layouts/AppLayout.vue";
 import { Link, router } from "@inertiajs/vue3";
+import SecondaryButton from "@/components/SecondaryButton.vue";
 defineOptions({
     name: "CoursesIndex",
 });

@@ -15,6 +15,27 @@ class CourseCreationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_courses_are_paginated_in_groups_of_eight(): void
+    {
+        $user = User::factory()->create();
+        $courses = collect(range(1, 9))->map(fn ($number) => Course::create(['name' => "Curso $number"]));
+
+        $this->actingAs($user)->get(route('courses.index'))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->has('courses.data', 8)
+                ->where('courses.per_page', 8)
+                ->where('courses.last_page', 2)
+                ->where('courses.data.0.id', $courses[0]->id)
+                ->where('courses.prev_page_url', null)
+                ->where('courses.next_page_url', route('courses.index', ['page' => 2])));
+
+        $this->actingAs($user)->get(route('courses.index', ['page' => 2]))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->has('courses.data', 1)
+                ->where('courses.data.0.id', $courses[8]->id)
+                ->where('courses.next_page_url', null));
+    }
+
     public function test_create_page_receives_categories_and_levels(): void
     {
         $category = Category::create(['name' => 'Programación']);

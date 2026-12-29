@@ -38,7 +38,7 @@ const logout = () => {
         <Banner />
 
         <div class="min-h-screen bg-gray-100">
-            <nav class="bg-white border-b border-gray-100">
+            <nav class="bg-slate-900 border-b border-slate-700 text-white">
                 <!-- Primary Navigation Menu -->
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex justify-between h-16">
@@ -67,6 +67,7 @@ const logout = () => {
                                     $page.props.user.permissions.includes(
                                         'view user',
                                     )
+                                    && !$page.props.user.roles.includes('editor')
                                 "
                             >
                                 <NavLink
@@ -120,7 +121,7 @@ const logout = () => {
                                         <span class="inline-flex rounded-md">
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none focus:bg-gray-50 active:bg-gray-50 transition ease-in-out duration-150"
+                                                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-slate-900 hover:bg-slate-800 focus:outline-none focus:bg-slate-800 active:bg-slate-800 transition ease-in-out duration-150"
                                             >
                                                 {{
                                                     $page.props.auth.user
@@ -146,7 +147,7 @@ const logout = () => {
                                     </template>
 
                                     <template #content>
-                                        <div class="w-60">
+                                        <div class="w-80">
                                             <!-- Team Management -->
                                             <div
                                                 class="block px-4 py-2 text-xs text-gray-400"
@@ -277,7 +278,7 @@ const logout = () => {
                                         >
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none focus:bg-gray-50 active:bg-gray-50 transition ease-in-out duration-150"
+                                                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-slate-900 hover:bg-slate-800 focus:outline-none focus:bg-slate-800 active:bg-slate-800 transition ease-in-out duration-150"
                                             >
                                                 {{ $page.props.auth.user.name }}
 
@@ -339,7 +340,7 @@ const logout = () => {
                         <!-- Hamburger -->
                         <div class="-me-2 flex items-center sm:hidden">
                             <button
-                                class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out"
+                                class="inline-flex items-center justify-center p-2 rounded-md text-white hover:bg-slate-800 focus:outline-none focus:bg-slate-800 transition duration-150 ease-in-out"
                                 @click="
                                     showingNavigationDropdown =
                                         !showingNavigationDropdown
@@ -395,16 +396,30 @@ const logout = () => {
                             Dashboard
                         </ResponsiveNavLink>
                         <ResponsiveNavLink
-                            v-if="$page.props.user.permissions.includes('view user')"
+                            v-if="$page.props.user.permissions.includes('view user') && !$page.props.user.roles.includes('editor')"
                             :href="route('users.index')"
                             :active="route().current('users.*')"
                         >
                             Usuarios y roles
                         </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="$page.props.user.permissions.includes('view category')"
+                            :href="route('categories.index')"
+                            :active="route().current('categories.*')"
+                        >
+                            Categorias
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="$page.props.user.permissions.includes('view course')"
+                            :href="route('courses.index')"
+                            :active="route().current('courses.*')"
+                        >
+                            Cursos
+                        </ResponsiveNavLink>
                     </div>
 
                     <!-- Responsive Settings Options -->
-                    <div class="pt-4 pb-1 border-t border-gray-200">
+                    <div class="pt-4 pb-1 border-t border-slate-700">
                         <div class="flex items-center px-4">
                             <div
                                 v-if="
@@ -423,11 +438,11 @@ const logout = () => {
 
                             <div>
                                 <div
-                                    class="font-medium text-base text-gray-800"
+                                    class="font-medium text-base text-white"
                                 >
                                     {{ $page.props.auth.user.name }}
                                 </div>
-                                <div class="font-medium text-sm text-gray-500">
+                                <div class="font-medium text-sm text-slate-300">
                                     {{ $page.props.auth.user.email }}
                                 </div>
                             </div>
@@ -460,7 +475,7 @@ const logout = () => {
                             <template
                                 v-if="$page.props.jetstream.hasTeamFeatures"
                             >
-                                <div class="border-t border-gray-200" />
+                                <div class="border-t border-slate-700" />
 
                                 <div
                                     class="block px-4 py-2 text-xs text-gray-400"
@@ -496,7 +511,7 @@ const logout = () => {
                                         1
                                     "
                                 >
-                                    <div class="border-t border-gray-200" />
+                                    <div class="border-t border-slate-700" />
 
                                     <div
                                         class="block px-4 py-2 text-xs text-gray-400"
@@ -554,7 +569,7 @@ const logout = () => {
             </header>
 
             <!-- Page Content -->
-            <main>
+            <main class=" mx-auto py-2 sm:px-6 lg:px-12">
                 <slot> </slot>
             </main>
         </div>

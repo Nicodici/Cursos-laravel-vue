@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Level;
 use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\CourseRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -18,7 +19,7 @@ class CourseController extends Controller
      */
     public function index()
     {
-        $courses = Course::paginate(25);
+        $courses = Course::orderBy('id')->paginate(8);
 
         return Inertia::render('Courses/Index', [
             'courses' => $courses,
@@ -30,6 +31,7 @@ class CourseController extends Controller
      */
     public function create(): InertiaResponse
     {
+        //Obtenemos los niveles y categorias y lo enviamos por props a la vista
         return Inertia::render('Courses/CreateCourse', [
             'levels' => Level::orderBy('id')->get(['id', 'name']),
             'categories' => Category::orderBy('name')->get(['id', 'name']),
@@ -39,16 +41,10 @@ class CourseController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(CourseRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'description' => ['nullable', 'string', 'max:400'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'level_ids' => ['required', 'array', 'min:1'],
-            'level_ids.*' => ['integer', 'distinct', 'exists:levels,id'],
-        ]);
-
+        $validated = $request->validated();
+    
         DB::transaction(function () use ($validated) {
             $levelIds = $validated['level_ids'];
             unset($validated['level_ids']);
@@ -83,16 +79,10 @@ class CourseController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id): RedirectResponse
+    public function update(CourseRequest $request, string $id): RedirectResponse
     {
         $course = Course::findOrFail($id);
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'description' => ['nullable', 'string', 'max:400'],
-            'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
-            'level_ids' => ['sometimes', 'required', 'array', 'min:1'],
-            'level_ids.*' => ['integer', 'distinct', 'exists:levels,id'],
-        ]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($course, $validated) {
             $levelIds = $validated['level_ids'] ?? null;
